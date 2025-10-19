@@ -1,0 +1,675 @@
+
+================================================================================
+                      REACT ARCHITECTURE DOCUMENTATION
+                    Little Lemon Reservation System
+================================================================================
+
+PROJECT OVERVIEW
+-----------------
+This is a React 18.2.0 application built using Create React App. It demonstrates
+modern React patterns including functional components, Hooks, state management,
+and component composition.
+
+================================================================================
+                            COMPONENT HIERARCHY
+================================================================================
+
+index.js (Entry Point)
+  │
+  ├─→ ReactDOM.createRoot()
+  │
+  └─→ <React.StrictMode>
+        │
+        └─→ <App />
+              │
+              ├─→ Header (part of App.js)
+              │     └─→ Logo + Tagline
+              │
+              ├─→ Main Content (conditional rendering)
+              │     │
+              │     ├─→ {currentScreen === 1 && <ReservationSelection />}
+              │     │
+              │     ├─→ {currentScreen === 2 && <CustomerDetails />}
+              │     │
+              │     └─→ {currentScreen === 3 && <Confirmation />}
+              │
+              └─→ Footer (part of App.js)
+
+================================================================================
+                          STATE MANAGEMENT FLOW
+================================================================================
+
+App.js - Central State Container
+----------------------------------
+const [currentScreen, setCurrentScreen] = useState(1);
+const [reservationData, setReservationData] = useState({
+  date, time, guests, occasion,
+  firstName, lastName, email, phone, specialRequests,
+  confirmationNumber
+});
+
+Data Flow Pattern: "Lifting State Up"
+--------------------------------------
+All state lives in App.js (parent component)
+Child components receive:
+  - data (via props)
+  - callback functions (via props)
+
+When child needs to update state:
+  Child → calls callback → Parent updates state → Child re-renders
+
+================================================================================
+                        COMPONENT COMMUNICATION
+================================================================================
+
+Parent to Child (Props Down):
+-----------------------------
+App.js passes data to children:
+
+<ReservationSelection
+  data={reservationData}
+  onSubmit={handleReservationSubmit}
+/>
+
+Child receives:
+- data: Current reservation data
+- onSubmit: Function to call when form submitted
+
+Child to Parent (Callbacks Up):
+-------------------------------
+Child calls parent function:
+
+const handleSubmit = (e) => {
+  e.preventDefault();
+  onSubmit({ date, time, guests, occasion });
+};
+
+Parent receives data and updates state:
+
+const handleReservationSubmit = (data) => {
+  updateReservationData(data);
+  goToScreen(2);
+};
+
+================================================================================
+                          REACT HOOKS USED
+================================================================================
+
+1. useState()
+-------------
+Purpose: Add state to functional components
+Location: All components
+Examples:
+  - const [currentScreen, setCurrentScreen] = useState(1);
+  - const [date, setDate] = useState('');
+  - const [errors, setErrors] = useState({});
+
+Pattern:
+  const [state, setState] = useState(initialValue);
+  setState(newValue); // Updates state, triggers re-render
+
+2. useEffect()
+--------------
+Purpose: Perform side effects (like validation)
+Location: ReservationSelection.js, CustomerDetails.js
+Example:
+
+useEffect(() => {
+  setIsFormValid(date !== '' && time !== '' && guests !== '');
+}, [date, time, guests]); // Runs when dependencies change
+
+Pattern:
+  useEffect(() => {
+    // Effect code
+  }, [dependencies]); // Only re-run when dependencies change
+
+================================================================================
+                        COMPONENT RESPONSIBILITIES
+================================================================================
+
+App.js (Main Container)
+-----------------------
+Responsibilities:
+  - Manage application-wide state
+  - Control screen navigation
+  - Generate confirmation numbers
+  - Provide callback functions to children
+  - Render current screen based on state
+
+State:
+  - currentScreen: number (1, 2, or 3)
+  - reservationData: object
+
+Methods:
+  - updateReservationData(data)
+  - goToScreen(screenNumber)
+  - generateConfirmationNumber()
+  - handleReservationSubmit(data)
+  - handleCustomerSubmit(data)
+  - handleBack()
+  - handleReset()
+
+ReservationSelection.js (Screen 1)
+-----------------------------------
+Responsibilities:
+  - Render date picker, time slots, guest selector
+  - Manage local form state
+  - Validate form completeness
+  - Call parent's onSubmit when valid
+
+Local State:
+  - date, time, guests, occasion: string/number
+  - isFormValid: boolean
+
+Props Received:
+  - data: object (from App)
+  - onSubmit: function (from App)
+
+CustomerDetails.js (Screen 2)
+------------------------------
+Responsibilities:
+  - Display booking summary
+  - Render contact information form
+  - Validate email and phone formats
+  - Provide real-time validation feedback
+  - Call parent's onSubmit when valid
+  - Handle back navigation
+
+Local State:
+  - firstName, lastName, email, phone, specialRequests: string
+  - errors: object
+  - isFormValid: boolean
+
+Props Received:
+  - data: object (from App)
+  - onSubmit: function (from App)
+  - onBack: function (from App)
+
+Validation Functions:
+  - validateEmail(email): boolean
+  - validatePhone(phone): boolean
+  - validateForm(): void
+
+Confirmation.js (Screen 3)
+---------------------------
+Responsibilities:
+  - Display success message
+  - Show complete reservation summary
+  - Format dates for display
+  - Handle "Add to Calendar" action
+  - Call parent's onReset to return to start
+
+Local State: None (pure display component)
+
+Props Received:
+  - data: object (from App)
+  - onReset: function (from App)
+
+Helper Functions:
+  - formatDate(dateString): string
+  - handleAddToCalendar(): void
+
+================================================================================
+                              DATA FLOW
+================================================================================
+
+User Journey Data Flow:
+
+1. Screen 1 (ReservationSelection)
+   ↓
+   User fills date, time, guests
+   ↓
+   Clicks "Continue"
+   ↓
+   onSubmit({ date, time, guests, occasion })
+   ↓
+   App.handleReservationSubmit()
+   ↓
+   App.updateReservationData() + generateConfirmationNumber()
+   ↓
+   App.setCurrentScreen(2)
+   ↓
+   Re-render → Shows Screen 2
+
+2. Screen 2 (CustomerDetails)
+   ↓
+   User enters contact info
+   ↓
+   Real-time validation (useEffect)
+   ↓
+   Clicks "Confirm Reservation"
+   ↓
+   onSubmit({ firstName, lastName, email, phone, specialRequests })
+   ↓
+   App.handleCustomerSubmit()
+   ↓
+   App.updateReservationData()
+   ↓
+   App.setCurrentScreen(3)
+   ↓
+   Re-render → Shows Screen 3
+
+3. Screen 3 (Confirmation)
+   ↓
+   User views confirmation
+   ↓
+   Clicks "Done"
+   ↓
+   onReset()
+   ↓
+   App.handleReset()
+   ↓
+   App.setReservationData(initial state) + setCurrentScreen(1)
+   ↓
+   Re-render → Shows Screen 1
+
+Back Button Flow:
+   Screen 2 → User clicks "Back"
+   ↓
+   onBack()
+   ↓
+   App.handleBack()
+   ↓
+   App.setCurrentScreen(currentScreen - 1)
+   ↓
+   Re-render → Shows Screen 1 (data preserved!)
+
+================================================================================
+                          FORM HANDLING PATTERNS
+================================================================================
+
+Controlled Components:
+---------------------
+All form inputs are "controlled" - their values come from React state.
+
+Pattern:
+<input
+  value={state}
+  onChange={(e) => setState(e.target.value)}
+/>
+
+Benefits:
+- Single source of truth (React state)
+- Easier validation
+- Easier to manipulate data
+- Full control over input behavior
+
+Form Submission:
+---------------
+Pattern:
+<form onSubmit={handleSubmit}>
+  {/* inputs */}
+  <button type="submit">Submit</button>
+</form>
+
+const handleSubmit = (e) => {
+  e.preventDefault(); // Prevent page reload
+  if (isFormValid) {
+    onSubmit(data);
+  }
+};
+
+Validation Strategy:
+-------------------
+1. Real-time validation on input change (useEffect)
+2. Validation on blur (user leaves field)
+3. Final validation on submit attempt
+4. Visual feedback (error messages, border colors)
+5. Disable submit button until valid
+
+================================================================================
+                          CONDITIONAL RENDERING
+================================================================================
+
+Screen Navigation Pattern:
+-------------------------
+{currentScreen === 1 && <ReservationSelection />}
+{currentScreen === 2 && <CustomerDetails />}
+{currentScreen === 3 && <Confirmation />}
+
+Only one component renders at a time based on currentScreen state.
+
+Conditional Elements:
+--------------------
+{data.occasion && <div>Occasion: {data.occasion}</div>}
+{errors.email && <span className="error-message">{errors.email}</span>}
+{isFormValid ? 'enabled' : 'disabled'}
+
+Pattern:
+  condition && <Component />     // Render if true
+  condition ? <A /> : <B />      // Ternary operator
+
+================================================================================
+                            EVENT HANDLING
+================================================================================
+
+Common Event Patterns:
+
+1. onClick (Buttons)
+-------------------
+<button onClick={handleClick}>Click Me</button>
+
+const handleClick = () => {
+  // Handle click
+};
+
+2. onChange (Inputs)
+-------------------
+<input
+  value={value}
+  onChange={(e) => setValue(e.target.value)}
+/>
+
+Access input value: e.target.value
+
+3. onSubmit (Forms)
+------------------
+<form onSubmit={handleSubmit}>
+
+const handleSubmit = (e) => {
+  e.preventDefault(); // Important!
+  // Process form
+};
+
+4. onBlur (Input loses focus)
+----------------------------
+<input
+  onBlur={validateField}
+/>
+
+Used for validation after user leaves field.
+
+================================================================================
+                          STYLING APPROACH
+================================================================================
+
+CSS Organization:
+----------------
+1. index.css: Global styles, CSS variables, resets
+2. App.css: Component-specific styles
+
+CSS Variables (in index.css):
+----------------------------
+:root {
+  --primary-green: #495E57;
+  --secondary-yellow: #F4CE14;
+  /* etc. */
+}
+
+Usage in CSS:
+  color: var(--primary-green);
+
+Class Naming Convention:
+-----------------------
+BEM-inspired naming:
+  .component-name
+  .component-name__element
+  .component-name--modifier
+
+Examples:
+  .screen-card
+  .form-input
+  .btn-primary
+  .time-slot-button.selected
+
+Dynamic Classes:
+---------------
+className={`btn ${!isFormValid ? 'disabled' : ''}`}
+className={`time-slot-button ${time === slot ? 'selected' : ''}`}
+
+Pattern: Use template literals to conditionally add classes
+
+================================================================================
+                          PERFORMANCE NOTES
+================================================================================
+
+React Optimizations Already In Place:
+-------------------------------------
+1. Virtual DOM: React only updates changed parts
+2. Conditional Rendering: Unmounted components don't re-render
+3. useEffect Dependencies: Effects only run when needed
+4. Controlled Components: Efficient re-rendering
+
+Potential Improvements (if app grows):
+--------------------------------------
+1. useMemo() for expensive calculations
+2. useCallback() for callback optimization
+3. React.memo() for component memoization
+4. Code splitting with React.lazy()
+5. Context API for deeply nested props
+
+Current app is small enough that these aren't necessary yet.
+
+================================================================================
+                          TESTING STRATEGY
+================================================================================
+
+What to Test:
+------------
+1. Component Rendering
+   - Do all screens render without errors?
+   - Are all elements present?
+
+2. User Interactions
+   - Do buttons trigger correct actions?
+   - Does form input update state?
+   - Does navigation work correctly?
+
+3. Form Validation
+   - Does email validation work?
+   - Does phone validation work?
+   - Are error messages shown correctly?
+
+4. State Management
+   - Does data flow between screens?
+   - Is data preserved on "Back" button?
+   - Does "Done" button reset state?
+
+5. Edge Cases
+   - What happens with empty inputs?
+   - What happens with invalid data?
+   - What happens if user clicks rapidly?
+
+Testing Framework:
+-----------------
+Included with Create React App:
+- Jest (test runner)
+- React Testing Library (component testing)
+
+Run tests: npm test
+
+================================================================================
+                          BROWSER COMPATIBILITY
+================================================================================
+
+Supported Browsers:
+------------------
+✓ Chrome (latest 2 versions)
+✓ Firefox (latest 2 versions)
+✓ Safari (latest 2 versions)
+✓ Edge (latest 2 versions)
+✓ iOS Safari (latest 2 versions)
+✓ Chrome for Android (latest)
+
+Not Supported:
+-------------
+✗ Internet Explorer 11
+✗ Very old mobile browsers
+
+Polyfills:
+---------
+react-scripts includes polyfills for:
+- Promise
+- fetch
+- Object.assign
+- Array methods (map, filter, etc.)
+
+================================================================================
+                          BUILD PROCESS
+================================================================================
+
+Development (npm start):
+-----------------------
+1. webpack-dev-server starts
+2. Babel transpiles JSX to JavaScript
+3. CSS is processed and injected
+4. Hot Module Replacement enabled
+5. Source maps generated for debugging
+6. App opens in browser
+
+Production (npm run build):
+--------------------------
+1. All code is transpiled
+2. JavaScript is minified
+3. CSS is extracted and minified
+4. Images are optimized
+5. Filenames include content hash (for caching)
+6. Service worker generated (optional PWA)
+7. Output in /build folder
+
+Output Files:
+------------
+/build
+  /static
+    /js/main.[hash].js
+    /css/main.[hash].css
+  index.html
+  manifest.json
+  etc.
+
+================================================================================
+                          DEPLOYMENT CHECKLIST
+================================================================================
+
+Before Deploying:
+----------------
+□ Test all functionality
+□ Test on mobile devices
+□ Test in different browsers
+□ Run npm run build
+□ Check build folder size
+□ Test production build locally
+□ Update README with live URL
+□ Add environment variables if needed
+□ Configure any API endpoints
+
+Production Environment Variables:
+---------------------------------
+Create .env.production:
+  REACT_APP_API_URL=https://api.example.com
+
+Access in code:
+  process.env.REACT_APP_API_URL
+
+Note: Variables must start with REACT_APP_
+
+================================================================================
+                          FUTURE ENHANCEMENTS
+================================================================================
+
+Easy Additions:
+--------------
+1. Add more time slots
+2. Add more occasions
+3. Change restaurant branding
+4. Add more validation rules
+5. Customize confirmation email template
+6. Add different themes/color schemes
+
+Medium Complexity:
+-----------------
+1. Add backend API integration
+2. Add database (save reservations)
+3. Add user authentication
+4. Add email notifications
+5. Add SMS reminders
+6. Add modification/cancellation flow
+7. Add admin dashboard
+
+Advanced Features:
+-----------------
+1. Real-time availability checking
+2. Payment integration
+3. Loyalty program
+4. Multi-location support
+5. Internationalization (i18n)
+6. Analytics tracking
+7. A/B testing
+8. Progressive Web App (PWA) features
+
+================================================================================
+                          CODE QUALITY STANDARDS
+================================================================================
+
+ESLint Rules (included):
+-----------------------
+- react-app config (extends Create React App defaults)
+- Enforces React Hooks rules
+- Prevents common mistakes
+
+Code Style Guidelines:
+---------------------
+- Use functional components (not class components)
+- Use Hooks instead of lifecycle methods
+- Keep components small and focused
+- One component per file
+- Props validation with PropTypes (optional)
+- Meaningful variable names
+- Comments for complex logic
+
+File Naming:
+-----------
+- Components: PascalCase (CustomerDetails.js)
+- CSS files: Match component name (CustomerDetails.css)
+- Utilities: camelCase (dateFormatter.js)
+
+Import Order:
+------------
+1. React imports
+2. Third-party libraries
+3. Local components
+4. Styles
+
+Example:
+import React, { useState } from 'react';
+import './App.css';
+import ReservationSelection from './components/ReservationSelection';
+
+================================================================================
+                          TROUBLESHOOTING GUIDE
+================================================================================
+
+Common Issues and Solutions:
+---------------------------
+
+Issue: Component not updating
+Solution: Check if state is being updated correctly, ensure useEffect
+          dependencies are correct
+
+Issue: "Cannot read property of undefined"
+Solution: Add optional chaining (?.  ) or default values
+
+Issue: Styles not applying
+Solution: Check CSS selectors, ensure CSS file is imported, clear browser cache
+
+Issue: Form not submitting
+Solution: Check e.preventDefault(), verify onSubmit handler is attached
+
+Issue: Infinite loop
+Solution: Check useEffect dependencies, ensure state updates don't trigger
+          unnecessary re-renders
+
+Issue: Props not updating
+Solution: Verify parent component is passing new props, check if using
+          destructured props correctly
+
+================================================================================
+
+This architecture supports:
+✅ Scalability: Easy to add new screens/features
+✅ Maintainability: Clear separation of concerns
+✅ Testability: Components are self-contained
+✅ Performance: Efficient re-rendering
+✅ Developer Experience: Clear patterns and conventions
+
+================================================================================

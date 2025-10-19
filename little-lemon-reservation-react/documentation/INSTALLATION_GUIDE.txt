@@ -1,0 +1,206 @@
+
+================================================================================
+                    INSTALLATION AND SETUP GUIDE
+================================================================================
+
+STEP-BY-STEP INSTALLATION INSTRUCTIONS
+
+1. VERIFY NODE.JS INSTALLATION
+-------------------------------
+Before starting, ensure you have Node.js installed (version 14 or higher).
+
+Check your Node.js version:
+  node --version
+
+If not installed, download from: https://nodejs.org/
+
+
+2. NAVIGATE TO PROJECT FOLDER
+------------------------------
+Open terminal/command prompt and navigate to the project folder:
+  cd little-lemon-reservation-react
+
+
+3. INSTALL DEPENDENCIES
+------------------------
+Install all required packages (React, React-DOM, React Scripts):
+  npm install
+
+This will:
+- Create a node_modules/ folder with all dependencies
+- Create a package-lock.json file
+- Download approximately 200MB of packages
+- Take 2-5 minutes depending on internet speed
+
+Wait for "added XXX packages" message.
+
+
+4. START DEVELOPMENT SERVER
+----------------------------
+After installation completes, start the app:
+  npm start
+
+The app will automatically:
+- Compile the React code
+- Open your default browser
+- Navigate to http://localhost:3000
+- Display the Little Lemon reservation system
+
+If browser doesn't open automatically, manually visit:
+  http://localhost:3000
+
+
+5. TEST THE APPLICATION
+-----------------------
+Screen 1: Reservation Selection
+  - Select a date (today or future)
+  - Click a time slot (5:00 PM - 9:00 PM)
+  - Select number of guests (1-10)
+  - Click "Continue"
+
+Screen 2: Customer Details
+  - Enter your first and last name
+  - Enter a valid email address
+  - Enter a valid phone number
+  - Optionally add special requests
+  - Click "Confirm Reservation"
+
+Screen 3: Confirmation
+  - View your confirmation number
+  - See complete reservation summary
+  - Click "Add to Calendar" or "Done"
+
+
+6. STOP THE SERVER
+------------------
+To stop the development server:
+  Press Ctrl + C (Windows/Linux)
+  Press Cmd + C (Mac)
+
+
+7. BUILD FOR PRODUCTION
+------------------------
+To create an optimized production build:
+  npm run build
+
+This creates a /build folder with:
+- Minified JavaScript
+- Optimized CSS
+- Production-ready HTML
+- All assets
+
+Deploy the /build folder contents to any web host.
+
+
+TROUBLESHOOTING
+---------------
+
+Problem: "npm: command not found"
+Solution: Install Node.js from nodejs.org
+
+Problem: Port 3000 already in use
+Solution: Stop other apps using port 3000, or use different port:
+  npm start -- --port 3001
+
+Problem: Module not found errors
+Solution: Delete node_modules and package-lock.json, run npm install again
+
+Problem: Styles not loading
+Solution: Clear browser cache (Ctrl+Shift+R / Cmd+Shift+R)
+
+Problem: Changes not appearing
+Solution: Save all files and refresh browser
+
+Problem: npm install fails
+Solution: Try running as administrator/sudo, or check internet connection
+
+
+ADDITIONAL COMMANDS
+-------------------
+
+Run tests:
+  npm test
+
+Eject configuration (irreversible):
+  npm run eject
+
+Check for outdated packages:
+  npm outdated
+
+Update packages:
+  npm update
+
+
+PROJECT STRUCTURE
+-----------------
+
+little-lemon-reservation-react/
+├── node_modules/           (created after npm install)
+├── public/
+│   ├── index.html
+│   └── manifest.json
+├── src/
+│   ├── components/
+│   │   ├── ReservationSelection.js
+│   │   ├── CustomerDetails.js
+│   │   └── Confirmation.js
+│   ├── App.js
+│   ├── App.css
+│   ├── index.js
+│   └── index.css
+├── documentation/          (UX/UI design docs)
+├── .gitignore
+├── package.json
+├── package-lock.json       (created after npm install)
+└── README.md
+
+
+WHAT GETS INSTALLED
+--------------------
+
+When you run "npm install", the following packages are installed:
+
+1. react (18.2.0)
+   - Core React library
+   - Component rendering
+   - State management (Hooks)
+
+2. react-dom (18.2.0)
+   - React DOM rendering
+   - Browser-specific features
+   - Virtual DOM
+
+3. react-scripts (5.0.1)
+   - Webpack configuration
+   - Babel transpilation
+   - Development server
+   - Build tools
+   - Testing framework
+
+Plus ~1000 sub-dependencies (automatically managed)
+
+
+BROWSER SUPPORT
+---------------
+
+The app works on:
+✓ Chrome (latest)
+✓ Firefox (latest)
+✓ Safari (latest)
+✓ Edge (latest)
+✓ iOS Safari
+✓ Chrome Android
+
+
+NEXT STEPS
+----------
+
+After successful installation:
+1. Test all three screens
+2. Verify form validation
+3. Test on mobile device
+4. Review the code
+5. Customize as needed
+6. Deploy to production
+
+Enjoy your Little Lemon Reservation System! 🍋
